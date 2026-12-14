@@ -1,0 +1,72 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Autonomous RC Car</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header>
+        <h1>Autonomous RC Car</h1>
+        <p>Simulation and Driving Control System</p>
+    </header>
+
+    <main>
+
+        <section class="simulation">
+            <h2>Driving Simulation</h2>
+
+            <canvas id="track" width="800" height="450"></canvas>
+
+            <div class="controls">
+                <button id="start">Start</button>
+                <button id="stop">Stop</button>
+                <button id="reset">Reset</button>
+                <button id="download">Download CSV</button>
+            </div>
+        </section>
+
+        <section class="dashboard">
+            <h2>Live Dashboard</h2>
+
+            <div class="data">
+                <div>
+                    <h3>Speed</h3>
+                    <span id="speed">0%</span>
+                </div>
+
+                <div>
+                    <h3>Steering</h3>
+                    <span id="wheel">0°</span>
+                </div>
+
+                <div>
+                    <h3>Lane Error</h3>
+                    <span id="error">0</span>
+                </div>
+
+                <div>
+                    <h3>Status</h3>
+                    <span id="status">Stopped</span>
+                </div>
+            </div>
+        </section>
+
+        <section class="camera">
+            <h2>Virtual Camera</h2>
+            <canvas id="camera" width="640" height="360"></canvas>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>I2SE - Autonomous RC Car Project</p>
+    </footer>
+
+    <script src="simulation.js"></script>
+
+</body>
+</html>
