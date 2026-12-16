@@ -37,7 +37,7 @@ function drawRoad() {
     rctx.stroke();
 
     rctx.strokeStyle = "#ffffff";
-    rctx.lineWidth = 94;
+    rctx.lineWidth = 84;
     rctx.stroke();
 
     rctx.setLineDash([18, 14]);
