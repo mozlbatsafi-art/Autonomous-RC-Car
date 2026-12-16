@@ -37,7 +37,7 @@ function drawRoad() {
     rctx.stroke();
 
     rctx.strokeStyle = "#ffffff";
-    rctx.lineWidth = 84;
+    rctx.lineWidth = 94;
     rctx.stroke();
 
     rctx.setLineDash([18, 14]);
@@ -90,7 +90,7 @@ function detectLane() {
 
     let centers = [];
 
-    for (let row = 140; row <= 280; row += 4) {
+    for (let row = 100; row <= 300; row += 5) {
 
         let pixels = cam.getImageData(
             0, row, 640, 1
@@ -116,9 +116,22 @@ function detectLane() {
                 let size = col - start;
                 let center = (start + col) / 2;
 
-                if (size >= 5 &&
-                    size <= 25 &&
-                    Math.abs(center - 320) < 180) {
+                let left = (start - 8) * 4;
+                let right = (col + 8) * 4;
+
+                let whiteSides =
+                    start >= 8 &&
+                    col + 8 < 640 &&
+                    pixels[left] > 200 &&
+                    pixels[left + 1] > 200 &&
+                    pixels[left + 2] > 200 &&
+                    pixels[right] > 200 &&
+                    pixels[right + 1] > 200 &&
+                    pixels[right + 2] > 200;
+
+                if (size >= 8 &&
+                    size <= 40 &&
+                    whiteSides) {
 
                     centers.push({
                         x: center,
@@ -135,20 +148,19 @@ function detectLane() {
         return null;
     }
 
-    centers.sort((a, b) => a.x - b.x);
-
-    let target = centers[
-        Math.floor(centers.length / 2)
-    ].x;
-
-    cam.fillStyle = "#00ff00";
+    let total = 0;
 
     centers.forEach(point => {
 
+        total += point.x;
+
+        cam.fillStyle = "#00ff00";
         cam.beginPath();
         cam.arc(point.x, point.y, 3, 0, Math.PI * 2);
         cam.fill();
     });
+
+    let target = total / centers.length;
 
     cam.strokeStyle = "#00ff00";
     cam.lineWidth = 3;
@@ -160,6 +172,8 @@ function detectLane() {
 
     return target - 320;
 }
+
+
 
 function calculateControl() {
 
