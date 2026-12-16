@@ -5,189 +5,252 @@ const ctx = canvas.getContext("2d");
 const camera = document.getElementById("camera");
 const cam = camera.getContext("2d");
 
-let running = false;
+const road = document.createElement("canvas");
+road.width = 800;
+road.height = 450;
+
+const rctx = road.getContext("2d");
+
+const FPS = 30;
+
 let x = 400;
 let y = 365;
 let angle = Math.PI;
+
+let running = false;
 let speed = 0;
 let wheel = 0;
 let error = 0;
 let frame = 0;
 let data = [];
 
-const FPS = 30;
-const RX = 280;
-const RY = 140;
+function drawRoad() {
 
-function drawTrack() {
-    ctx.fillStyle = "#245c36";
-    ctx.fillRect(0, 0, 800, 450);
+    rctx.fillStyle = "#777777";
+    rctx.fillRect(0, 0, 800, 450);
 
-    ctx.beginPath();
-    ctx.ellipse(400, 225, RX, RY, 0, 0, Math.PI * 2);
+    rctx.beginPath();
+    rctx.roundRect(120, 85, 560, 280, 125);
 
-    ctx.strokeStyle = "white";
-    ctx.lineWidth = 94;
-    ctx.stroke();
+    rctx.strokeStyle = "#111111";
+    rctx.lineWidth = 100;
+    rctx.stroke();
 
-    ctx.strokeStyle = "#424750";
-    ctx.lineWidth = 86;
-    ctx.stroke();
+    rctx.strokeStyle = "#ffffff";
+    rctx.lineWidth = 94;
+    rctx.stroke();
 
-    ctx.setLineDash([15, 15]);
-    ctx.strokeStyle = "#facc15";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.setLineDash([]);
+    rctx.setLineDash([18, 14]);
+    rctx.strokeStyle = "#111111";
+    rctx.lineWidth = 5;
+    rctx.stroke();
+
+    rctx.setLineDash([]);
 }
 
-function drawCar() {
+function drawTrack() {
+
+    ctx.drawImage(road, 0, 0);
+
     ctx.save();
     ctx.translate(x, y);
     ctx.rotate(angle);
 
     ctx.fillStyle = "#111111";
-    ctx.fillRect(-15, -15, 10, 30);
-    ctx.fillRect(8, -15, 10, 30);
+    ctx.fillRect(-15, -14, 10, 28);
+    ctx.fillRect(8, -14, 10, 28);
 
-    ctx.fillStyle = "#38bdf8";
-    ctx.fillRect(-22, -12, 44, 24);
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(-22, -11, 44, 22);
 
-    ctx.fillStyle = "#ffffff";
-    ctx.fillRect(5, -9, 10, 18);
-
-    ctx.strokeStyle = "#22c55e";
-    ctx.lineWidth = 3;
-
-    ctx.beginPath();
-    ctx.moveTo(22, 0);
-    ctx.lineTo(65, 0);
-    ctx.stroke();
+    ctx.fillStyle = "#222222";
+    ctx.fillRect(3, -8, 10, 16);
 
     ctx.restore();
 }
 
-function normalizeAngle(a) {
-    return Math.atan2(Math.sin(a), Math.cos(a));
-}
-
-function clamp(value, min, max) {
-    return Math.max(min, Math.min(max, value));
-}
-
-function controlCar() {
-    let t = Math.atan2(
-        (y - 225) / RY,
-        (x - 400) / RX
-    );
-
-    let centerX = 400 + RX * Math.cos(t);
-    let centerY = 225 + RY * Math.sin(t);
-
-    error = Math.hypot(x - centerX, y - centerY);
-
-    let targetX = 400 + RX * Math.cos(t + 0.15);
-    let targetY = 225 + RY * Math.sin(t + 0.15);
-
-    let targetAngle = Math.atan2(
-        targetY - y,
-        targetX - x
-    );
-
-    let difference = normalizeAngle(targetAngle - angle);
-
-    wheel = clamp(
-        difference * 180 / Math.PI,
-        -30,
-        30
-    );
-
-    speed = Math.max(20, 60 - Math.abs(wheel));
-
-    angle += wheel * Math.PI / 180 * 0.15;
-
-    x += Math.cos(angle) * speed / 20;
-    y += Math.sin(angle) * speed / 20;
-}
-
 function drawCamera() {
-    cam.fillStyle = "#87ceeb";
-    cam.fillRect(0, 0, 640, 150);
 
-    cam.fillStyle = "#245c36";
-    cam.fillRect(0, 150, 640, 210);
+    cam.fillStyle = "#bbbbbb";
+    cam.fillRect(0, 0, 640, 360);
 
-    let shift = wheel * 3;
+    cam.save();
 
-    cam.fillStyle = "#424750";
-    cam.beginPath();
-    cam.moveTo(280 + shift, 150);
-    cam.lineTo(360 + shift, 150);
-    cam.lineTo(590, 360);
-    cam.lineTo(50, 360);
-    cam.closePath();
-    cam.fill();
+    cam.translate(320, 330);
+    cam.scale(3, 3);
+    cam.rotate(-angle - Math.PI / 2);
+    cam.translate(-x, -y);
 
-    cam.strokeStyle = "white";
-    cam.lineWidth = 4;
+    cam.drawImage(road, 0, 0);
 
-    cam.beginPath();
-    cam.moveTo(280 + shift, 150);
-    cam.lineTo(50, 360);
-    cam.moveTo(360 + shift, 150);
-    cam.lineTo(590, 360);
-    cam.stroke();
+    cam.restore();
+}
 
-    cam.strokeStyle = "#22c55e";
+function detectLane() {
+
+    let centers = [];
+
+    for (let row = 140; row <= 280; row += 4) {
+
+        let pixels = cam.getImageData(
+            0, row, 640, 1
+        ).data;
+
+        let start = -1;
+
+        for (let col = 0; col <= 640; col++) {
+
+            let i = col * 4;
+
+            let dark = col < 640 &&
+                pixels[i] < 65 &&
+                pixels[i + 1] < 65 &&
+                pixels[i + 2] < 65;
+
+            if (dark && start === -1) {
+                start = col;
+            }
+
+            if (!dark && start !== -1) {
+
+                let size = col - start;
+                let center = (start + col) / 2;
+
+                if (size >= 5 &&
+                    size <= 25 &&
+                    Math.abs(center - 320) < 180) {
+
+                    centers.push({
+                        x: center,
+                        y: row
+                    });
+                }
+
+                start = -1;
+            }
+        }
+    }
+
+    if (centers.length < 3) {
+        return null;
+    }
+
+    centers.sort((a, b) => a.x - b.x);
+
+    let target = centers[
+        Math.floor(centers.length / 2)
+    ].x;
+
+    cam.fillStyle = "#00ff00";
+
+    centers.forEach(point => {
+
+        cam.beginPath();
+        cam.arc(point.x, point.y, 3, 0, Math.PI * 2);
+        cam.fill();
+    });
+
+    cam.strokeStyle = "#00ff00";
     cam.lineWidth = 3;
 
     cam.beginPath();
-    cam.moveTo(320, 360);
-    cam.lineTo(320 + shift, 150);
+    cam.moveTo(320, 330);
+    cam.lineTo(target, 210);
     cam.stroke();
 
-    cam.fillStyle = "white";
+    return target - 320;
+}
+
+function calculateControl() {
+
+    if (error === null) {
+        wheel = 0;
+        speed = 0;
+        return;
+    }
+
+    wheel = Math.max(
+        -30, Math.min(30, error * 0.3)
+    );
+
+    speed = 60 - Math.abs(wheel);
+}
+
+function moveCar() {
+
+    angle += wheel * Math.PI / 180 * 0.12;
+
+    x += Math.cos(angle) * speed / 25;
+    y += Math.sin(angle) * speed / 25;
+}
+
+function drawOverlay() {
+
+    cam.fillStyle = "#00ff00";
     cam.font = "18px Arial";
 
-    cam.fillText("Speed: " + speed.toFixed(0) + "%", 15, 30);
-    cam.fillText("Wheel: " + wheel.toFixed(1) + " deg", 15, 55);
-    cam.fillText("Lane Error: " + error.toFixed(1), 15, 80);
+    cam.fillText(
+        "Wheel: " + wheel.toFixed(1), 15, 30
+    );
+
+    cam.fillText(
+        "Speed: " + speed.toFixed(1) + "%", 15, 55
+    );
+
+    if (error === null) {
+
+        cam.fillStyle = "#ff0000";
+        cam.fillText("LANE LOST - STOP", 15, 80);
+
+    } else {
+
+        cam.fillText(
+            "Lane Error: " + error.toFixed(1),
+            15, 80
+        );
+    }
 }
 
 function updateDashboard() {
+
     document.getElementById("speed").textContent =
-        speed.toFixed(0) + "%";
+        speed.toFixed(1) + "%";
 
     document.getElementById("wheel").textContent =
         wheel.toFixed(1) + "°";
 
     document.getElementById("error").textContent =
-        error.toFixed(1);
+        error === null ? "Lost" : error.toFixed(1);
 
     document.getElementById("status").textContent =
-        running ? "Running" : "Stopped";
-}
-
-function saveData() {
-    data.push([
-        (frame / FPS).toFixed(3),
-        frame,
-        wheel.toFixed(2),
-        speed.toFixed(2)
-    ]);
-
-    frame++;
+        running
+            ? (error === null ? "Lane Lost" : "Running")
+            : "Stopped";
 }
 
 function update() {
-    if (running) {
-        controlCar();
-        saveData();
-    }
 
     drawTrack();
-    drawCar();
     drawCamera();
+
+    error = detectLane();
+
+    if (running) {
+
+        calculateControl();
+        moveCar();
+
+        data.push([
+            (frame / FPS).toFixed(3),
+            frame,
+            wheel.toFixed(2),
+            speed.toFixed(2)
+        ]);
+
+        frame++;
+    }
+
+    drawOverlay();
     updateDashboard();
 }
 
@@ -202,6 +265,7 @@ document.getElementById("stop").onclick = function () {
 };
 
 document.getElementById("reset").onclick = function () {
+
     running = false;
 
     x = 400;
@@ -211,6 +275,7 @@ document.getElementById("reset").onclick = function () {
     speed = 0;
     wheel = 0;
     error = 0;
+
     frame = 0;
     data = [];
 
@@ -218,9 +283,10 @@ document.getElementById("reset").onclick = function () {
 };
 
 document.getElementById("download").onclick = function () {
+
     let csv = "time,frame,wheel,speed\n";
 
-    data.forEach(function (row) {
+    data.forEach(row => {
         csv += row.join(",") + "\n";
     });
 
@@ -232,11 +298,12 @@ document.getElementById("download").onclick = function () {
     let link = document.createElement("a");
 
     link.href = url;
-    link.download = "driving_data.csv";
+    link.download = "simulation_data.csv";
     link.click();
 
     URL.revokeObjectURL(url);
 };
 
+drawRoad();
 setInterval(update, 1000 / FPS);
 update();
