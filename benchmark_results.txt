@@ -1,0 +1,10 @@
+PERFORMANCE BENCHMARK
+-----------------------------
+Total Frames: 818
+Active Frames: 646
+Stopped Frames: 172
+Active Frame Rate: 78.97%
+Average Speed Command: 34.02%
+Maximum Speed Command: 60.00%
+Average Absolute Steering: 13.37 deg
+Maximum Absolute Steering: 30.00 deg
