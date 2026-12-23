@@ -30,3 +30,24 @@ The system should demonstrate autonomous lane following in simulation and on a r
 
 ## Project Status
 Under development.
+## Hardware Integration and Testing
+
+- Reverse-engineered the camera UDP video protocol.
+- Successfully decoded 295 H.264 video frames.
+- Verified byte-for-byte video recovery in a local UDP test.
+- Integrated video decoding with lane detection.
+- Implemented steering and throttle packet generation.
+- Successfully tested the software pipeline on 818 frames.
+- Added lane rejection and simulated stop commands.
+
+### Current Status
+
+Software integration tests passed.
+Live hardware control and autonomous track driving
+are pending physical validation.
+
+### Protocol Reference
+
+https://github.com/lcgamboa/WL-Tech-FPV-CAR-6405
+
+The private camera capture is not included in this repository.
