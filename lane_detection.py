@@ -5,6 +5,14 @@ import numpy as np
 def detect_lane(frame):
     h, w = frame.shape[:2]
     gray = cv2.cvtColor(frame, cv2.COLOR_BGR2GRAY)
+    roi = gray[int(h * 0.57):]
+
+    if np.mean(roi < 90) > 0.25:
+        cv2.putText(frame, "NO VALID LANE",
+                    (20, 40), cv2.FONT_HERSHEY_SIMPLEX,
+                    1, (0, 0, 255), 2)
+        return frame, None
+
     mask = cv2.threshold(gray, 90, 255, cv2.THRESH_BINARY_INV)[1]
     mask[:int(h * .57)] = 0
     mask = cv2.morphologyEx(mask, cv2.MORPH_OPEN, np.ones((3, 3), np.uint8))
