@@ -51,3 +51,69 @@ are pending physical validation.
 https://github.com/lcgamboa/WL-Tech-FPV-CAR-6405
 
 The private camera capture is not included in this repository.
+## Autonomous Driving - Hardware Implementation
+
+The project implements a camera-based autonomous RC car
+using Python, OpenCV, PyAV and UDP communication.
+
+### Implemented Features
+
+- Real-time wireless camera streaming.
+- H.264 video decoding.
+- Dashed lane detection.
+- Automatic steering control.
+- Adaptive motor speed.
+- Straight and curved track following.
+- Automatic stop when lane detection is lost.
+- Frame timeout and connection error diagnostics.
+- Manual activation and maximum driving duration.
+
+### Current Configuration
+
+| Parameter | Value |
+|---|---|
+| Maximum speed command | 70% |
+| Maximum driving duration | 60 seconds |
+| Camera streaming duration | 80 seconds |
+| Car IP address | 172.16.11.1 |
+
+Speed percentages represent software control commands,
+not measured vehicle speed.
+
+### Installation
+
+```bash
+pip install -r requirements.txt
+```
+
+### Camera Test Mode
+
+```bash
+python autonomous_bench.py
+```
+
+### Autonomous Driving Mode
+
+```bash
+python autonomous_bench.py --bench
+```
+
+Press SPACE to activate driving and ESC to exit.
+Use only in a supervised, obstacle-free test area.
+
+### Test Results
+
+- Offline pipeline test: 818 frames processed successfully.
+- Wireless camera streaming: Successful.
+- Physical steering and motor control: Successful.
+- Straight track following: Successful in prototype testing.
+- Right-turn track following: Successful in prototype testing.
+- Automatic stopping: Observed during bench testing.
+
+### Current Limitations
+
+- Battery and Wi-Fi connection stability.
+- Sensitivity to lighting and lane visibility.
+- No dedicated obstacle detection.
+- Full-duration driving and generalization to other
+  tracks require additional testing.
