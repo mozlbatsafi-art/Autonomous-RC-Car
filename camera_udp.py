@@ -24,7 +24,7 @@ def capture_video(on_frame=None):
         control.sendto(command, (CAR_IP, CONTROL_PORT))
 
         print("Waiting for camera...")
-        end = time.monotonic() + 5
+        end = time.monotonic() + 80
 
         with open("live_capture.h264", "wb") as output:
             while time.monotonic() < end:

@@ -14,7 +14,7 @@ def make_packet(wheel, speed):
 
     checksum = steering ^ throttle ^ trim
 
-    header = bytes.fromhex("ca47d5000000000066")
+    header = bytes.fromhex("ca47d5000800000066")
 
     packet = header + bytes([
         steering,

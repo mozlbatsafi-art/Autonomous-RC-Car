@@ -10,7 +10,7 @@ def calculate_control(error):
 
     wheel = max(-30, min(30, wheel))
 
-    speed = 60 - abs(wheel)
+    speed = max(40, 70 - 3 * abs(wheel))
 
     return wheel, speed
 
