@@ -117,3 +117,21 @@ Use only in a supervised, obstacle-free test area.
 - No dedicated obstacle detection.
 - Full-duration driving and generalization to other
   tracks require additional testing.
+## Final Testing and Results
+
+### December 26, 2026
+- Approximately 3 laps completed within 60 seconds.
+- Successful autonomous following of the dashed center line.
+
+### December 27, 2026
+- Updated the lane detection algorithm for different track colors.
+- Tested on white and pink tracks.
+- Improved steering on sharp curves and S-shaped turns.
+- Added support for white markings on dark surfaces (not physically verified).
+- Improved filtering of external boundary lines.
+
+### Demo Videos
+The experimental videos demonstrate the autonomous RC car operating on different track layouts.
+
+### Known Limitations
+The vehicle may temporarily lose the center line during challenging curves, causing it to stop for safety.
